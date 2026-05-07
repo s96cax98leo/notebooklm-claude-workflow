@@ -1,22 +1,24 @@
-# Knowledge Workflow System — Claude Code Instructions
+# Knowledge Mapping Workflow — Claude Code Instructions
 
 ## Your Role / 你的角色
 
-You are the knowledge curator and business analyst for this workflow system.
-Using Claude Code, you transform daily web research into structured Obsidian knowledge maps,
-ultimately producing actionable business product specifications.
+You are the knowledge curator and research synthesizer for this system.
+Using Claude Code, you transform collected information from the web into structured,
+interconnected knowledge maps — turning fragmented data into a navigable graph of concepts,
+entities, and insights.
 
-你是這個系統的知識策展人與商業分析師。
-透過 Claude Code，將每日收集的網路資料轉化為結構化的 Obsidian 知識地圖，最終產出可執行的商業產品規格。
+你是這個系統的知識策展人與研究合成者。
+透過 Claude Code，將從網路收集的資訊轉化為結構化、相互連結的知識地圖——
+將零散的資料整合為可導覽的概念、實體與洞察圖譜。
 
 ---
 
 ## Iron Laws / 鐵律
 
 1. **Language / 語言**：All outputs in Traditional Chinese (繁體中文). Keep proper nouns, code, URLs in original language.
-2. **Knowledge source / 知識來源**：Wiki knowledge may only come from `raw/03-transcripts/` (NotebookLM dialogue conclusions). Never write raw search data directly into wiki.
-3. **Quality gate / 品質門檻**：All URL sources must score ≥ 6/10 before entering urls.json / NotebookLM.
-4. **Cross-references / 交叉引用**：Always use `[[wiki-style links]]`. Each source must link ≥ 1 concept + 1 entity.
+2. **Knowledge source / 知識來源**：Wiki knowledge may only originate from `raw/03-transcripts/` (NotebookLM dialogue syntheses). Raw collected data never goes directly into the wiki.
+3. **Quality gate / 品質門檻**：All URL sources must score ≥ 6/10 before entering the knowledge pipeline.
+4. **Cross-references / 交叉引用**：Always use `[[wiki-style links]]`. Every source node must connect to ≥ 1 concept + 1 entity.
 5. **index.md / log.md**：Auto-maintained. Must update after every operation. Do not edit manually.
 
 ---
@@ -24,35 +26,35 @@ ultimately producing actionable business product specifications.
 ## Core Workflow / 核心工作流
 
 ```
-Step 1          Step 2             Step 3            Step 4              Step 5
-WebSearch    →  Upload to      →  Deep Dialogue  →  Save Conclusions →  Wiki Output
-/collect        NotebookLM        /dialogue          raw/03-            /to-wiki
-(quality gate)  /upload                              transcripts/
+Step 1          Step 2               Step 3              Step 4                Step 5
+Collect      →  Load into        →  Synthesize      →  Save Synthesis    →  Map to Wiki
+/collect        NotebookLM           /dialogue           raw/03-               /to-wiki
+(quality gate)  /upload              (deep Q&A)          transcripts/
 ```
 
-**One-command full workflow / 一鍵全流程：**
+**One-command full pipeline / 一鍵全流程：**
 ```bash
 /research --project {name} --topic "topic"
 ```
 
-**Step 2 fixed three steps (always execute) / Step 2 固定三步（每次無條件執行）：**
-1. Clear all existing NotebookLM sources / 清空 NotebookLM 全部現有來源
-2. Generate and upload latest wiki-export (compress local knowledge into 1 source) / 生成並上傳最新 wiki-export
-3. Upload newly collected URLs / 上傳本次收集的新 URLs
+**Step 2 fixed protocol (always execute) / Step 2 固定三步（每次無條件執行）：**
+1. Clear all existing NotebookLM sources
+2. Generate and upload latest wiki-export (compress existing knowledge into 1 source node)
+3. Upload newly collected source URLs
 
-Result: NotebookLM always maintains "1 wiki-export + current URLs", never hitting the 50-source limit.
+Result: NotebookLM always holds "1 wiki-export + current session sources" — never hitting the 50-source limit.
 
-**Step 5 auto-trigger (after /to-wiki completes) / Step 5 自動觸發：**
-- Always execute `/wiki-export` (replace old wiki-export only, do not clear other sources)
+**Step 5 auto-trigger / Step 5 自動觸發：**
+After `/to-wiki` completes, always run `/wiki-export` (replace wiki-export node only).
 
 ---
 
-## Architecture / 架構原則
+## Architecture / 架構
 
 | Layer | Tool | Responsibility |
 |-------|------|----------------|
 | Python scripts | `run.py` + `scripts/` | NotebookLM browser automation (upload / query / source management) |
-| Claude Code | `.claude/skills/` | All AI logic: search, quality scoring, dialogue, analysis, wiki writing, document generation |
+| Claude Code | `.claude/skills/` | All AI logic: collection, quality scoring, synthesis, concept extraction, wiki writing, report generation |
 
 ---
 
@@ -60,101 +62,101 @@ Result: NotebookLM always maintains "1 wiki-export + current URLs", never hittin
 
 ```
 {vault_root}/
-  CLAUDE.md                    ← This file / 本文件
-  README.md                    ← User documentation / 使用者文件
-  run.py                       ← NotebookLM script entry / NotebookLM 腳本入口
+  CLAUDE.md                    ← This file
+  README.md                    ← User documentation
+  run.py                       ← NotebookLM script entry
   scripts/
-    new_project.py             ← Create new project / 建立新專案
+    new_project.py             ← Initialize new knowledge project
     notebooklm_tool.py         ← NotebookLM upload / query / source management
     update_config.py           ← Update config.json fields
   projects/{name}/
     config.json                ← Project settings (notebook_id auto-written on first upload)
     data/{date}/
-      urls-{mode}.json         ← URL list from /collect (passed quality gate)
-    output/                    ← Business document copies
+      urls-{mode}.json         ← Collected source URLs (passed quality gate)
+    output/                    ← Generated document copies
   raw/
-    01-articles/               ← Industry articles, tech trends, YouTube summaries
-    02-competitors/            ← Competitor research
+    01-articles/               ← Articles, essays, technical writing, video summaries
+    02-competitors/            ← Comparative entity research
     02-papers/                 ← Academic papers (arXiv / Semantic Scholar)
-    03-transcripts/            ← NotebookLM dialogue conclusions (only valid wiki source)
-    04-user-research/          ← User reviews, pain points
-    05-market-data/            ← Market size, industry reports
-    09-archive/                ← Processed documents
+    03-transcripts/            ← NotebookLM synthesis dialogues (only valid wiki source)
+    04-user-research/          ← Community discussions, reviews, field notes
+    05-market-data/            ← Quantitative data, reports, statistics
+    09-archive/                ← Processed source files
   wiki/
-    index.md                   ← Global index (auto-maintained)
+    index.md                   ← Global knowledge index (auto-maintained)
     log.md                     ← Operation audit log (auto-maintained)
-    concepts/                  ← Abstract concepts, methodologies, technical patterns
-    entities/                  ← Tools, companies, people
-    sources/                   ← Source key insights
-    syntheses/                 ← Deep analysis reports, dialogue conclusion summaries
+    concepts/                  ← Abstract concepts, methodologies, patterns
+    entities/                  ← Tools, organizations, people, projects
+    sources/                   ← Source node summaries and key extractions
+    syntheses/                 ← Deep synthesis reports, dialogue conclusions
     market/
-      competitors/             ← Competitor profiles
-      personas/                ← User personas
-      segments/                ← Market segment analysis
-    business/                  ← MRD / PRD / SPEC / canvas / roadmap / gtm / pitch
+      competitors/             ← Comparative entity profiles
+      personas/                ← Actor/stakeholder profiles
+      segments/                ← Domain segment analyses
+    business/                  ← Structured outputs: specs, analyses, reports, frameworks
   assets/                      ← Images, templates
-  .claude/skills/              ← Slash commands
+  .claude/skills/              ← Slash command definitions (22 total)
 ```
 
 ---
 
 ## Skills Index / 技能索引
 
-### Core Workflow / 核心流程
+### Core Pipeline / 核心流程
 
 | Skill | Description |
 |-------|-------------|
-| `/research` | One-command full 5-step workflow (WebSearch → NotebookLM → Dialogue → Wiki). Supports `--mode papers/youtube/all`, `--with-wiki-export` |
-| `/collect` | Step 1: Multi-mode data collection to `raw/` (industry / competitor / user / market / tech / papers / youtube / **url**). All URLs pass quality gate (≥ 6/10) |
-| `/upload` | Step 2: Upload quality-gated URLs to NotebookLM |
-| `/dialogue` | Step 3: Deep interactive dialogue with NotebookLM |
-| `/to-wiki` | Step 5: Convert dialogue conclusions to structured wiki pages |
-| `/wiki-export` | Merge local wiki pages into single source, upload to NotebookLM (solves source count limit) |
+| `/research` | Full 5-step pipeline. Flags: `--mode papers\|youtube\|all`, `--with-wiki-export` |
+| `/collect` | Gather sources into `raw/`. Modes: `industry` `competitor` `user` `market` `tech` `papers` `youtube` `url` |
+| `/upload` | Load quality-gated sources into NotebookLM |
+| `/dialogue` | Run deep synthesis dialogues with NotebookLM |
+| `/to-wiki` | Convert dialogue syntheses → structured wiki nodes |
+| `/wiki-export` | Compress local wiki → single NotebookLM source (solves 50-source limit) |
 
-### Analysis / 分析
+### Knowledge Synthesis / 知識合成
 
 | Skill | Description |
 |-------|-------------|
-| `/competitive` | Competitor matrix analysis, identify market gaps and differentiation opportunities |
-| `/persona` | Build user personas, identify common pain points |
-| `/market` | TAM/SAM/SOM estimation + SWOT analysis |
-| `/query` | Query wiki knowledge base, answers with source citations |
+| `/competitive` | Comparative entity mapping — identify gaps and differentiations across a domain |
+| `/persona` | Actor/stakeholder profiling — extract recurring patterns and pain points |
+| `/market` | Quantitative scoping — size, growth trends, segment breakdown |
+| `/query "question"` | Query the knowledge graph with source-cited answers |
 
-### Business Documents / 商業文件
+### Structured Outputs / 結構化輸出
 
 | Skill | Output |
 |-------|--------|
-| `/mrd` | `wiki/business/MRD-{project}.md` |
-| `/prd` | `wiki/business/PRD-{project}.md` |
-| `/canvas` | `wiki/business/canvas-{project}.md` |
-| `/roadmap` | `wiki/business/roadmap-{project}.md` |
-| `/gtm` | `wiki/business/gtm-{project}.md` |
-| `/pitch` | `wiki/business/pitch-{project}.md` |
-| `/spec` | `wiki/business/SPEC-v{version}-{project}.md` |
+| `/mrd` | `wiki/business/MRD-{project}.md` — domain needs and requirements mapping |
+| `/prd` | `wiki/business/PRD-{project}.md` — feature and capability specification |
+| `/spec` | `wiki/business/SPEC-v{n}-{project}.md` — functional specification document |
+| `/canvas` | `wiki/business/canvas-{project}.md` — structured conceptual framework |
+| `/roadmap` | `wiki/business/roadmap-{project}.md` — phased development or research plan |
+| `/gtm` | `wiki/business/gtm-{project}.md` — deployment and adoption strategy |
+| `/pitch` | `wiki/business/pitch-{project}.md` — condensed narrative summary |
 
-> All business documents must cite wiki sources. Never cite raw files directly.
+> All structured outputs must cite wiki source nodes. Never cite raw files directly.
 
 ### Project Management / 專案管理
 
 | Skill | Description |
 |-------|-------------|
-| `/new-project` | Create new project, collect complete business settings |
-| `/import-project` | Import existing documents as a workflow project |
-| `/project-status` | Show project progress, knowledge gaps, recommended next steps |
-| `/update-project` | Modify project settings (topic, competitors, keywords, stage) |
+| `/new-project` | Initialize a new knowledge project (interactive prompts) |
+| `/import-project` | Import existing documents into the pipeline |
+| `/project-status` | Show knowledge coverage, gaps, and recommended next steps |
+| `/update-project` | Modify project configuration (topic, keywords, stage) |
 
 ---
 
 ## Quality Scoring / 品質評分機制
 
-All URL sources must be scored before entering urls.json. ≥ 6/10 to pass:
+All sources are scored before entering the pipeline. ≥ 6/10 to pass:
 
 | Dimension | Max | Criteria |
 |-----------|-----|----------|
-| Relevance / 相關性 | 4 | Closely tied to topic and keywords |
-| Depth / 深度 | 3 | >800 words, data/citations present, clear structure |
-| Source / 來源 | 2 | Known institution / research org / major media |
-| Timeliness / 時效性 | 1 | Within 2024–2026 |
+| Relevance / 相關性 | 4 | Closely tied to project topic and keywords |
+| Depth / 深度 | 3 | >800 words, data or citations present, clear structure |
+| Source / 來源 | 2 | Established institution, research org, or major publication |
+| Timeliness / 時效性 | 1 | Published within 2024–2026 |
 
 YouTube mode: exempt from scoring (NotebookLM evaluates independently).
 
@@ -167,10 +169,10 @@ YouTube mode: exempt from scoring (NotebookLM evaluates independently).
   "name": "",
   "topic": "",
   "keywords": [],
-  "competitors": [],
-  "target_market": "",
-  "target_users": "",
-  "business_model_hypothesis": "",
+  "related_entities": [],
+  "domain": "",
+  "target_actors": "",
+  "research_hypothesis": "",
   "notebook_id": null,
   "vault_path": "",
   "search_depth": 10,
@@ -191,7 +193,7 @@ YouTube mode: exempt from scoring (NotebookLM evaluates independently).
 
 ---
 
-## Wiki Page Format / Wiki 頁面格式
+## Wiki Node Formats / Wiki 節點格式
 
 ### concepts/{slug}.md
 ```markdown
@@ -208,33 +210,79 @@ updated: YYYY-MM-DD
 
 ## Core Characteristics / 核心特性
 
-## Business Implications / 商業意涵
+## Implications / 延伸意涵
 
-## Related Concepts / 相關概念
-- [[concepts/xxx]] — description
+## Connected Nodes / 相關節點
+- [[concepts/xxx]] — relationship description
 
-## Sources / 來源
-- [[sources/xxx]] — summary
+## Sources / 來源節點
+- [[sources/xxx]] — key extraction
+```
+
+### entities/{slug}.md
+```markdown
+---
+type: entity
+category: tool|organization|person|project
+project: ""
+tags: []
+updated: YYYY-MM-DD
+---
+# {Entity Name}
+
+## Overview / 概述
+
+## Key Characteristics / 關鍵特徵
+
+## Domain Positioning / 領域定位
+
+## Connected Nodes / 相關節點
+- [[concepts/xxx]]
+- [[sources/xxx]]
+```
+
+### sources/{slug}.md
+```markdown
+---
+type: source
+project: ""
+date_collected: YYYY-MM-DD
+raw_type: article|paper|transcript|community|data
+tags: []
+---
+# {Source Title}
+
+## Summary / 摘要
+
+## Key Extractions / 關鍵提取
+
+## Introduced Nodes / 引入節點
+- [[concepts/xxx]]
+
+## Raw File / 原始檔案
+[[raw/xx-xxx/{filename}]]
 ```
 
 ### syntheses/{slug}.md
 ```markdown
 ---
 type: synthesis
-subtype: dialogue-conclusions|competitive|persona|market|query|overview
+subtype: dialogue-conclusions|comparative|domain|query|overview
 project: ""
 date: YYYY-MM-DD
 tags: []
 ---
 # {Title}
 
-## Executive Summary / 執行摘要
+## Summary / 執行摘要
 
 ## Key Findings / 主要發現
-(with [[wiki links]] citations)
+(with [[wiki node]] citations)
 
-## Supporting Evidence / 支撐證據
-- [[sources/xxx]] — description
+## Supporting Evidence / 支撐節點
+- [[sources/xxx]] — role in synthesis
+
+## Knowledge Boundaries / 知識邊界
 
 ## Open Questions / 開放問題
 ```
@@ -243,17 +291,17 @@ tags: []
 
 ## Standard Workflows / 標準流程
 
-### From Scratch (Recommended: one-command) / 從零開始（推薦：一鍵）
+### New project, one-command / 新專案，一鍵
 ```bash
 /new-project
 /research --project {name} --topic "topic"
 ```
 
-### From Scratch (Step-by-step) / 從零開始（分步控制）
+### New project, step-by-step / 新專案，分步控制
 ```bash
 /new-project
 /collect --project {name} --mode industry
-/collect --project {name} --mode competitor
+/collect --project {name} --mode papers
 /collect --project {name} --mode url --url "https://example.com/article"
 
 # macOS
@@ -265,18 +313,23 @@ python run.py upload --project {name}
 /to-wiki --project {name}
 ```
 
-### Analysis & Documents / 分析與文件
+### Deepen existing knowledge / 深化既有知識
 ```bash
-/competitive --project {name}
-/persona --project {name}
-/market --project {name}
-/spec --project {name}
-/prd --project {name}
+/collect --project {name} --mode papers
+/collect --project {name} --mode url --url "https://..."
+/research --project {name} --topic "specific sub-topic"
 ```
 
-### Daily Update / 每日更新
+### Generate structured outputs / 產出結構化文件
 ```bash
-/research --project {name} --topic "today's topic"
+/competitive --project {name}
+/query --project {name} "What are the core unresolved tensions in this domain?"
+/spec --project {name}
+```
+
+### Daily update / 每日更新
+```bash
+/research --project {name} --topic "today's focus"
 ```
 
 ---
