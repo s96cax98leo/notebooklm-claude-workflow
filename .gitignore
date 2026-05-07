@@ -1,0 +1,39 @@
+# Project data (sensitive)
+projects/*/data/
+projects/*/output/
+projects/*/config.json
+!projects/_template/config.json
+
+# Knowledge base (your research content)
+wiki/
+raw/
+sources/
+
+# Obsidian
+*.canvas
+.obsidian/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Playwright
+.playwright/
+
+# Logs
+*.log
+
+# Archives
+*.zip
+*.tar.gz
